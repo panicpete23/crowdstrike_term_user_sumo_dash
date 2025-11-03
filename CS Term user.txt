@@ -1,0 +1,40 @@
+CS Term user
+
+Suspicious Process Tree
+_sourceCategory=*crowdstrike*
+| json auto
+| where metadata.eventType = "EppDetectionSummaryEvent"
+| where event.UserName matches "{{User}}" or event.Hostname matches "{{Host}}"
+| count by event.Hostname, event.UserName, event.CommandLine, event.ParentCommandLine, event.GrandParentCommandLine
+| sort by _count desc
+
+
+Tactics
+_sourceCategory=*crowdstrike*
+| json auto
+| where metadata.eventType = "EppDetectionSummaryEvent"
+| where event.UserName matches "{{User}}" or event.Hostname matches "{{Host}}"
+| count by event.UserName, event.Hostname, event.Tactic, event.Technique
+| sort by _count desc
+
+Data Protection Alerts
+_sourceCategory=*crowdstrike*
+| json auto
+| where metadata.eventType = "DataProtectionDetectionSummaryEvent"
+| where event.UserName matches "{{User}}" or event.Hostname matches "{{Host}}"
+| count by event.UserName, event.Hostname, event.Tactic, event.Technique
+| sort by _count desc
+
+Variable templates
+
+User
+_sourceCategory=*crowdstrike*
+| parse regex "(?i)user\\s*:\\s*(?<user>\\S+)"
+| where user matches "{{user}}"
+| count by user
+
+Host
+ _sourceCategory=*crowdstrike*
+  | json auto
+  | where metadata.eventType = "EppDetectionSummaryEvent"
+  | parse "event.Hostname=*\"" as Hostname
